@@ -5,6 +5,7 @@ A robust full-stack web application for advanced management of users, products, 
 ## 📋 Table of Contents
 
 - [Overview](#overview)
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Technology Stack](#technology-stack)
 - [Architecture](#architecture)
@@ -19,6 +20,36 @@ A robust full-stack web application for advanced management of users, products, 
 ## 🎯 Overview
 
 Relux is a full-featured web application that streamlines the management of users, products, and categories, while providing real-time chat and notification capabilities. The system supports role-based access (Admin, User), secure authentication, and a rich dashboard for statistics and analytics. Built as part of the PAJ (Programação Avançada em Java) coursework, Relux demonstrates best practices in modern web development.
+
+## 📸 Screenshots
+
+### Product catalogue
+Home page with all available products, filterable by category.
+
+![Product catalogue](docs/screenshots/home.png)
+
+### Product details
+Full product view with breadcrumbs, category, location, state and author.
+
+![Product details](docs/screenshots/product.png)
+
+### Real-time chat
+WebSocket messaging between users, with the user list on the side.
+
+![Real-time chat](docs/screenshots/chat.png)
+
+### Admin panel
+Admins can manage users, products and categories, and set the session timeout.
+
+| Manage users | Manage products |
+|:---:|:---:|
+| ![Admin – manage users](docs/screenshots/admin-users.png) | ![Admin – manage products](docs/screenshots/admin-products.png) |
+
+### Authentication and profile
+
+| Login | Register | Profile |
+|:---:|:---:|:---:|
+| ![Login](docs/screenshots/login.png) | ![Register](docs/screenshots/register.png) | ![Profile](docs/screenshots/profile.png) |
 
 ## ✨ Features
 
