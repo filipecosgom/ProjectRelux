@@ -4,18 +4,15 @@ A robust full-stack web application for advanced management of users, products, 
 
 ## 📋 Table of Contents
 
-- [Overview](#overview)
-- [Screenshots](#screenshots)
-- [Features](#features)
-- [Technology Stack](#technology-stack)
-- [Architecture](#architecture)
-- [Getting Started](#getting-started)
+- [Overview](#-overview)
+- [Screenshots](#-screenshots)
+- [Features](#-features)
+- [Technology Stack](#-technology-stack)
+- [Architecture](#-architecture)
+- [Getting Started](#-getting-started)
 - [Installation](#installation)
-- [Usage](#usage)
-- [API Documentation](#api-documentation)
-- [Testing](#testing)
-- [Contributing](#contributing)
-- [License](#license)
+- [Testing](#-testing)
+- [Known Issues](#-known-issues)
 
 ## 🎯 Overview
 
@@ -54,10 +51,11 @@ Admins can manage users, products and categories, and set the session timeout.
 ## ✨ Features
 
 ### 🔐 Authentication & Authorization
-- JWT-based secure authentication
+- Token-based authentication (a random token returned on login and sent in the `Authorization` header)
 - Role-based access control (Admin, User)
 - Password reset and change functionality
 - Account activation and status management
+- Verification and password-reset links are printed to the server log (no email is sent)
 
 ### 🛒 Product & Category Management
 - **Product CRUD**: Create, edit, delete, and view products
@@ -67,11 +65,13 @@ Admins can manage users, products and categories, and set the session timeout.
 
 ### 👥 User Management
 - User registration and profile management
-- Avatar/profile picture support
+- Avatar/profile picture support (image URL)
 - Admin panel for user management (create, edit, delete)
 - Bulk user statistics and status overview
 
 ### 📊 Dashboard & Statistics
+> ⚠️ The statistics dashboard is currently broken: most `/admin/stats/*` endpoints return errors. See [Known Issues](#-known-issues).
+
 - Real-time dashboard with charts (Recharts)
 - Product statistics by state and category
 - User statistics and activity tracking
@@ -92,7 +92,7 @@ Admins can manage users, products and categories, and set the session timeout.
 
 ### Frontend
 - **React 19.x** - Modern React with hooks and functional components
-- **React Router 6.x** - Client-side routing
+- **React Router 7.x** - Client-side routing
 - **Zustand 5.x** - State management
 - **Axios 1.x** - HTTP client
 - **Recharts** - Data visualization
@@ -157,8 +157,8 @@ Admins can manage users, products and categories, and set the session timeout.
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/relux.git
-   cd relux
+   git clone https://github.com/filipecosgom/ProjectRelux.git
+   cd ProjectRelux
    ```
 
 2. **Backend Setup**
@@ -166,6 +166,7 @@ Admins can manage users, products and categories, and set the session timeout.
    cd backend
    mvn clean install
    ```
+   This builds `backend/target/filipe-proj5.war`.
 
 3. **Frontend Setup**
    ```bash
@@ -174,16 +175,20 @@ Admins can manage users, products and categories, and set the session timeout.
    ```
 
 4. **Database Configuration**
-   - Configure your database connection in `backend/src/main/resources/META-INF/persistence.xml`
-   - Update database credentials as needed
+   - Create a PostgreSQL database.
+   - In WildFly, install the PostgreSQL JDBC driver and add a datasource with the JNDI name **`java:/postgresDS`**. That is the name `persistence.xml` uses; the connection URL and credentials live in WildFly, not in the project.
+   - Hibernate creates and updates the tables on deploy (`hibernate.hbm2ddl.auto=update`).
+   - After the first deploy, add the session timeout setting. Without this row, users are logged out as soon as they log in (see [Known Issues](#-known-issues)):
+     ```sql
+     INSERT INTO settings (key, value) VALUES ('session_timeout', '30');
+     ```
 
 5. **Application Server**
-   - Deploy the generated WAR file to your application server
-   - Configure datasource in your application server
+   - Deploy the WAR to WildFly, either by copying it to `standalone/deployments/` or with `mvn wildfly:deploy` while WildFly is running.
 
 ### Running the Application
 
-1. **Start Backend**
+1. **Start Backend**: start WildFly, then deploy:
    ```bash
    cd backend
    mvn wildfly:deploy
@@ -198,3 +203,27 @@ Admins can manage users, products and categories, and set the session timeout.
 3. **Access the Application**
    - Frontend: `http://localhost:3000`
    - Backend API: `http://localhost:8080/filipe-proj5/rest`
+   - The API URL is hard-coded in `frontend-react/src/config/config.js` and in the WebSocket services under `frontend-react/src/services/`.
+
+### First Steps
+
+- **Verify accounts:** new accounts must be verified before they can buy products. No email is sent; the verification link (`/rest/users/verify?token=...`) is printed to the WildFly log. Password-reset links are logged the same way.
+- **Create the first admin:** the registration form does not create admins. Register one through the API with `"admin": true`:
+  ```bash
+  curl -X POST http://localhost:8080/filipe-proj5/rest/users/register \
+    -H "Content-Type: application/json" \
+    -d '{"username":"admin","password":"...","firstName":"Ana","lastName":"Martins","email":"admin@example.com","phone":"912345678","imagem":"","admin":true}'
+  ```
+
+## 🧪 Testing
+
+Backend unit tests (JUnit 5 and Mockito) cover `CategoryBean`, `ProductBean` and `UserBean`:
+
+```bash
+cd backend
+mvn test
+```
+
+## 🐞 Known Issues
+
+The statistics dashboard, the chat (sent messages appear twice) and accented text in `PUT` requests have known bugs. A fresh database also needs the `session_timeout` row described above. Each issue, with steps to reproduce and the code involved, is listed in [docs/known-issues.md](docs/known-issues.md).
